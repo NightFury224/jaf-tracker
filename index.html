@@ -196,7 +196,20 @@ function priorityHTML(sheet){
     return html;
   };
 }
-var TABS=[["Tracker",trackerHTML],["Applied (Portal)",appliedHTML],["Priority (Applied)",priorityHTML("Priority (Applied)")],["Priority (All)",priorityHTML("Priority (All)")],["Resume Guide",guideHTML],["JAF Budget",budgetHTML]], current=0;
+function shortlistHTML(){
+  var sheet="Shortlists & Interviews";
+  if(!DATA[sheet]) return "<p class='note' style='padding:16px'>This tab has not been built yet (run jaf-shortlists.py).</p>";
+  var v=function(c,r){return cell(sheet,c+r);};
+  var html="<p class='note' style='padding:12px 2px'>"+esc(v("A",1))+"<br>"+esc(v("A",2))+"</p>";
+  html+="<table><thead><tr><th>"+esc(v("A",3))+"</th><th>"+esc(v("B",3))+"</th><th>"+esc(v("C",3))+
+        "</th><th>"+esc(v("D",3))+"</th><th>"+esc(v("E",3))+"</th><th>"+esc(v("F",3))+"</th></tr></thead><tbody>";
+  for(var r=4;r<=400;r++){ var a=v("A",r); if(!a) continue;
+    var st=v("C",r), chip=(st==="shortlist")?"ok":((st==="waitlist")?"warn":"");
+    html+="<tr><td><strong>"+esc(a)+"</strong></td><td>"+esc(v("B",r))+"</td><td"+(chip?" class='"+chip+"'":"")+">"+
+          esc(st)+"</td><td>"+esc(v("D",r))+"</td><td>"+esc(v("E",r))+"</td><td class='long'>"+esc(v("F",r))+"</td></tr>"; }
+  return html+"</tbody></table>";
+}
+var TABS=[["Tracker",trackerHTML],["Applied (Portal)",appliedHTML],["Shortlists & Interviews",shortlistHTML],["Priority (Applied)",priorityHTML("Priority (Applied)")],["Priority (All)",priorityHTML("Priority (All)")],["Resume Guide",guideHTML],["JAF Budget",budgetHTML]], current=0;
 function render(){
   var t=document.getElementById("tabs"); t.innerHTML="";
   TABS.forEach(function(x,i){var b=document.createElement("button"); b.id="tab"+i; b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",i===current); b.textContent=x[0]; b.onclick=function(){current=i;render();}; t.appendChild(b);});
