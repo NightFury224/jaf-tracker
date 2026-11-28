@@ -167,7 +167,36 @@ function budgetHTML(){
     html+="<tr><td><strong>"+esc(a)+"</strong></td><td class='num'>"+esc(v("B",r))+"</td><td class='long'>"+esc(v("C",r))+"</td><td class='long'>"+esc(v("D",r))+"</td></tr>"; }
   return html+"</tbody></table>";
 }
-var TABS=[["Tracker",trackerHTML],["Applied (Portal)",appliedHTML],["Resume Guide",guideHTML],["JAF Budget",budgetHTML]], current=0;
+function priorityHTML(sheet){
+  return function(){
+    if(!DATA[sheet]) return "<p class='note' style='padding:16px'>This tab has not been built yet (run jaf-priority.py).</p>";
+    var v=function(c,r){return cell(sheet,c+r);};
+    var html="<p class='note' style='padding:12px 2px'>"+esc(v("A",1))+"<br>"+esc(v("A",2))+"</p>";
+    var open=false;
+    for(var r=3;r<=2000;r++){
+      var a=v("A",r), b=v("B",r);
+      if(!a && !b){ continue; }
+      if(a && !b){                                   // a section heading: DAY n, or FULL ORDER
+        if(open){ html+="</tbody></table>"; open=false; }
+        html+="<h3 style='margin:18px 0 6px'>"+esc(a)+"</h3>";
+        continue;
+      }
+      if(a==="#"){                                   // the header row of a block
+        if(open){ html+="</tbody></table>"; }
+        html+="<table><thead><tr><th>#</th><th>"+esc(v("B",r))+"</th><th>"+esc(v("C",r))+"</th><th>"+
+              esc(v("D",r))+"</th><th>"+esc(v("E",r))+"</th><th>"+esc(v("F",r))+"</th><th>"+esc(v("G",r))+"</th></tr></thead><tbody>";
+        open=true; continue;
+      }
+      var d=v("D",r), miss=(d.indexOf("no CTC")===0);
+      html+="<tr"+(miss?" class='note'":"")+"><td class='num'>"+esc(a)+"</td><td><strong>"+esc(b)+"</strong></td><td class='long'>"+
+            esc(v("C",r))+"</td><td class='num'>"+esc(d)+"</td><td class='num'>"+esc(v("E",r))+"</td><td>"+
+            esc(v("F",r))+"</td><td>"+esc(v("G",r))+"</td></tr>";
+    }
+    if(open) html+="</tbody></table>";
+    return html;
+  };
+}
+var TABS=[["Tracker",trackerHTML],["Applied (Portal)",appliedHTML],["Priority (Applied)",priorityHTML("Priority (Applied)")],["Priority (All)",priorityHTML("Priority (All)")],["Resume Guide",guideHTML],["JAF Budget",budgetHTML]], current=0;
 function render(){
   var t=document.getElementById("tabs"); t.innerHTML="";
   TABS.forEach(function(x,i){var b=document.createElement("button"); b.id="tab"+i; b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",i===current); b.textContent=x[0]; b.onclick=function(){current=i;render();}; t.appendChild(b);});
