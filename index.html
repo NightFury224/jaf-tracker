@@ -167,6 +167,12 @@ function budgetHTML(){
     html+="<tr><td><strong>"+esc(a)+"</strong></td><td class='num'>"+esc(v("B",r))+"</td><td class='long'>"+esc(v("C",r))+"</td><td class='long'>"+esc(v("D",r))+"</td></tr>"; }
   return html+"</tbody></table>";
 }
+function slCell(t){
+  if(!t) return "-";
+  if(t.indexOf("YOU ARE ON IT")>=0) return "<span class='ok'>"+esc(t)+"</span>";
+  if(t.indexOf("not you")>=0) return "<span class='warn'>"+esc(t)+"</span>";
+  return "<span class='note'>"+esc(t)+"</span>";
+}
 function priorityHTML(sheet){
   return function(){
     if(!DATA[sheet]) return "<p class='note' style='padding:16px'>This tab has not been built yet (run jaf-priority.py).</p>";
@@ -184,13 +190,13 @@ function priorityHTML(sheet){
       if(a==="#"){                                   // the header row of a block
         if(open){ html+="</tbody></table>"; }
         html+="<table><thead><tr><th>#</th><th>"+esc(v("B",r))+"</th><th>"+esc(v("C",r))+"</th><th>"+
-              esc(v("D",r))+"</th><th>"+esc(v("E",r))+"</th><th>"+esc(v("F",r))+"</th><th>"+esc(v("G",r))+"</th></tr></thead><tbody>";
+              esc(v("D",r))+"</th><th>"+esc(v("E",r))+"</th><th>"+esc(v("F",r))+"</th><th>"+esc(v("G",r))+"</th><th>"+esc(v("H",r))+"</th></tr></thead><tbody>";
         open=true; continue;
       }
       var d=v("D",r), miss=(d.indexOf("no CTC")===0);
       html+="<tr"+(miss?" class='note'":"")+"><td class='num'>"+esc(a)+"</td><td><strong>"+esc(b)+"</strong></td><td class='long'>"+
             esc(v("C",r))+"</td><td class='num'>"+esc(d)+"</td><td class='num'>"+esc(v("E",r))+"</td><td>"+
-            esc(v("F",r))+"</td><td>"+esc(v("G",r))+"</td></tr>";
+            esc(v("F",r))+"</td><td>"+esc(v("G",r))+"</td><td>"+slCell(v("H",r))+"</td></tr>";
     }
     if(open) html+="</tbody></table>";
     return html;
