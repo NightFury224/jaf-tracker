@@ -21,6 +21,10 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);border-right:1px soli
 th{position:sticky;top:0;z-index:2;background:var(--head);color:var(--headfg);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
 td:first-child,th:first-child{position:sticky;left:0;z-index:1;min-width:170px;max-width:220px}
 th:first-child{z-index:3}
+/* Priority tabs: lock the Company column (2nd), not the # column - Ved, 30 Nov 2026 */
+.prio td:first-child,.prio th:first-child{position:static;min-width:0;max-width:none}
+.prio td:nth-child(2),.prio th:nth-child(2){position:sticky;left:0;z-index:1;min-width:170px;max-width:220px}
+.prio th:nth-child(2){z-index:3}
 tbody tr:nth-child(even) td{background:var(--row)}
 td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td.nowrap{white-space:nowrap}
@@ -189,7 +193,7 @@ function priorityHTML(sheet){
       }
       if(a==="#"){                                   // the header row of a block
         if(open){ html+="</tbody></table>"; }
-        html+="<table><thead><tr><th>#</th><th>"+esc(v("B",r))+"</th><th>"+esc(v("C",r))+"</th><th>"+
+        html+="<table class=\"prio\"><thead><tr><th>#</th><th>"+esc(v("B",r))+"</th><th>"+esc(v("C",r))+"</th><th>"+
               esc(v("D",r))+"</th><th>"+esc(v("E",r))+"</th><th>"+esc(v("F",r))+"</th><th>"+esc(v("G",r))+"</th><th>"+esc(v("H",r))+"</th></tr></thead><tbody>";
         open=true; continue;
       }
